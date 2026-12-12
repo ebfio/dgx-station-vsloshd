@@ -2,8 +2,8 @@
 
 Independent reverse-engineering notes and live OpenBMC verification for **NVIDIA DGX Station GB300** (`gb300-galaxy`, AMI OpenBMC firmware `GalaxyGB300_OneTree_3.0-1_M6_2`, `VERSION_ID=S4290011T0.i08`), documenting why installing a secondary high-wattage GPU (such as an RTX PRO 6000 Workstation) pins the GB110 module to **950 W**, why upgrading the PSU alone has no effect, and how the BMC enforcement daemon actually works.
 
-> **Patching & Unlock Tool — Coming Soon:**
-> This repository currently publishes the technical findings, firmware architecture analysis, and byte-exact patch specifications for `S4290011T0.i08`. A clean-room CLI tool to inspect your BMC build, verify stock binary SHA-256 fingerprints, back up the original daemon, apply either patch profile (stock-PSU 300 W clamp or external/upgraded-PSU 1,600 W unlock), roll back cleanly, and verify live D-Bus/journal state is **coming soon**.
+> **Clean-Room Implementation — Coming Soon:**
+> Rather than patching the stock firmware binary, a clean-room, MIT-licensed OpenBMC replacement daemon written from scratch against standard `xyz.openbmc_project.*` D-Bus interfaces is **coming soon** (configurable total budget, `cap-honoring` mode that respects host `nvidia-smi -pl` limits, opt-in dynamic reallocation with cut-before-raise ordering and transient headroom, stale-telemetry fail-safe, and `--dry-run` shadow mode).
 
 > **Zero Proprietary Binaries:**
 > This repository contains **only** original analysis, diagrams, Redfish/D-Bus observations, SHA-256 verification fingerprints, and clean-room documentation. No NVIDIA firmware images, ELF binaries, or disassembly dumps are distributed here.
@@ -59,7 +59,7 @@ You can check whether your DGX Station GB300 BMC runs the exact build documented
 
 ---
 
-## Two Patch Profiles (Upcoming CLI Tool)
+## Stock Firmware Analysis — Static Tier Offsets (Reference)
 
 Both single-instruction / 4-byte patches have been verified by ARM A32 re-disassembly, and bypassing `vsloshd` (both service masking and binary patching) has been verified live on DGX Station GB300 hardware:
 
@@ -82,4 +82,4 @@ Both single-instruction / 4-byte patches have been verified by ARM A32 re-disass
 
 ## License
 
-Documentation and upcoming clean-room tooling are licensed under the [MIT License](LICENSE).
+Documentation is licensed under the [MIT License](LICENSE).

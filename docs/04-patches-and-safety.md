@@ -73,10 +73,15 @@ Masking `vsloshd.service` stops the daemon from clamping GB110 to 950 W (and was
 
 ---
 
-## Upcoming Clean-Room Patcher Tool Roadmap
+## Clean-Room Implementation — Coming Soon
 
-The upcoming CLI tool in this repository will automate the safe workflow end-to-end (no NVIDIA binaries bundled):
-1. Connect to OpenBMC over SSH and verify firmware `VERSION_ID` + exact SHA-256 of `/usr/bin/vsloshd` (fail closed on unknown builds).
-2. Create a timestamped local + BMC backup of the stock binary before touching anything.
-3. Apply either `--profile clamp300` (stock PSU) or `--profile unlock1600 --ack-external-psu` (with explicit safety confirmation) or `--rollback`.
-4. Verify patched SHA-256, `vsloshd` journal lines, and D-Bus properties post-apply.
+Rather than relying on firmware-version-specific binary patches against the stock `/usr/bin/vsloshd` ELF, a standalone, clean-room MIT-licensed OpenBMC replacement daemon written from scratch against standard `xyz.openbmc_project.Control.Power.Cap` and `xyz.openbmc_project.Sensor.Value` D-Bus interfaces is **coming soon** in a dedicated repository:
+
+1. **Configurable system budget** (`VSLOSHD_TOTAL_BUDGET_W`) instead of hardcoded 1,600 W immediates, supporting both the stock internal PSU and external/upgraded PSUs cleanly.
+2. **Four explicit operating modes:**
+   - `cap-honoring` (default): honors the add-in card's actual enforced power limit (including host-side `nvidia-smi -pl` caps) and allocates residual budget to GB110 with zero 1 Hz OCP race.
+   - `dynamic` (opt-in): real-time power reallocation with fast-attack/slow-release EMA, explicit transient headroom, hysteresis, and cut-before-raise write ordering.
+   - `static`: conservative fixed-budget fallback.
+   - `passthrough`: full GB110 ceiling for external/upgraded PSUs (gated behind an explicit opt-in flag).
+3. **Fail-safe telemetry guard:** automatically falls back to a conservative static cap if `smbpbid` sensors go stale or drop out (never failing open).
+4. **Shadow `--dry-run` mode:** connects read-only to live OpenBMC sensors and logs exact computed transitions without issuing any `Control.Power.Cap` writes, enabling safe verification alongside stock firmware before cutover.
